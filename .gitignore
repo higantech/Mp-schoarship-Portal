@@ -1,0 +1,26 @@
+# Dependencies & logs
+node_modules/
+*.log
+npm-debug.log*
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+data/.local_secret
+
+# Local database files (auto-created on startup)
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
+!data/.gitkeep
+
+# Private student document uploads (NEVER commit personal files)
+private_uploads/*
+!private_uploads/.gitkeep
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
