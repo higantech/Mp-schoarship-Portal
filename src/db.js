@@ -208,6 +208,23 @@ function initSchema(db) {
       value TEXT NOT NULL,
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS testimonials (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      full_name TEXT NOT NULL,
+      institution TEXT NOT NULL,
+      program TEXT NOT NULL,
+      electoral_area TEXT NOT NULL,
+      phase_label TEXT NOT NULL DEFAULT 'Phase 2 (2026)',
+      award_label TEXT,
+      quote TEXT NOT NULL,
+      photo_filename TEXT,
+      is_sample INTEGER NOT NULL DEFAULT 0,
+      is_published INTEGER NOT NULL DEFAULT 1,
+      display_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   // Safe idempotent migration: add applicant_id column & scalable composite indexes

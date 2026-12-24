@@ -705,10 +705,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // TAB 5: Settings (Cycles + Announcement + Portrait + Staff Users)
   async function loadSettings() {
-    const [cyclesData, settingsData, usersData] = await Promise.all([
+    const [cyclesData, settingsData, usersData, tmData] = await Promise.all([
       api('/api/admin/cycles'),
       api('/api/admin/settings'),
       api('/api/admin/users'),
+      api('/api/admin/testimonials'),
     ]);
     const active = cyclesData.cycles.find((c) => c.is_active) || cyclesData.cycles[0];
     if (active) {
@@ -776,7 +777,82 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (ex) { showMsg(ex.message, 'error'); }
       });
     });
+
+    // Beneficiary Reviews table
+    const tmBody = document.getElementById('testimonialsListBody');
+    if (tmBody) {
+      tmBody.innerHTML = (tmData.testimonials || [])
+        .map(
+          (t) => `<tr>
+            <td style="min-width:190px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="review-avatar" style="width:36px;height:36px;font-size:0.78rem;">${
+                  t.photo_url ? `<img src="${escapeHtml(t.photo_url)}" alt="" />` : escapeHtml((t.full_name || 'S').slice(0, 2).toUpperCase())
+                }</div>
+                <div>
+                  <strong>${escapeHtml(t.full_name)}</strong>
+                  <div class="text-muted" style="font-size:0.73rem;">${escapeHtml(t.institution)} · ${escapeHtml(t.electoral_area)}</div>
+                </div>
+              </div>
+            </td>
+            <td style="max-width:300px;font-size:0.8rem;">${escapeHtml(t.quote)}</td>
+            <td>${t.is_sample ? '<span class="status-badge status-under_review">Sample</span>' : '<span class="status-badge status-approved">Verified</span>'}</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <button type="button" class="btn btn-outline btn-sm" data-tm-toggle="${t.id}" data-pub="${t.is_published ? '0' : '1'}">${t.is_published ? 'Hide' : 'Publish'}</button>
+              <button type="button" class="btn btn-outline btn-sm" style="color:var(--danger);" data-tm-del="${t.id}">Delete</button>
+            </td>
+          </tr>`
+        )
+        .join('');
+
+      tmBody.querySelectorAll('[data-tm-toggle]').forEach((b) => {
+        b.addEventListener('click', async () => {
+          try {
+            await api(`/api/admin/testimonials/${b.dataset.tmToggle}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ is_published: b.dataset.pub === '1' }),
+            });
+            showMsg('Beneficiary story visibility updated.');
+            loadSettings();
+          } catch (ex) { showMsg(ex.message, 'error'); }
+        });
+      });
+
+      tmBody.querySelectorAll('[data-tm-del]').forEach((b) => {
+        b.addEventListener('click', async () => {
+          if (!window.confirm('Delete this beneficiary review?')) return;
+          try {
+            await api(`/api/admin/testimonials/${b.dataset.tmDel}`, { method: 'DELETE' });
+            showMsg('Beneficiary review removed.');
+            loadSettings();
+          } catch (ex) { showMsg(ex.message, 'error'); }
+        });
+      });
+    }
   }
+
+  document.getElementById('newTestimonialForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData();
+    fd.append('full_name', document.getElementById('tmName').value.trim());
+    fd.append('institution', document.getElementById('tmInst').value.trim());
+    fd.append('program', document.getElementById('tmProgram').value.trim());
+    fd.append('electoral_area', document.getElementById('tmArea').value.trim());
+    fd.append('phase_label', document.getElementById('tmPhase').value.trim() || 'Phase 2 (2026)');
+    fd.append('award_label', document.getElementById('tmAward').value.trim());
+    fd.append('quote', document.getElementById('tmQuote').value.trim());
+    fd.append('is_sample', 'false');
+    fd.append('is_published', 'true');
+    const photo = document.getElementById('tmPhoto').files?.[0];
+    if (photo) fd.append('photo', photo);
+    try {
+      await api('/api/admin/testimonials', { method: 'POST', body: fd });
+      document.getElementById('newTestimonialForm').reset();
+      document.getElementById('tmPhase').value = 'Phase 2 (2026)';
+      showMsg('Verified beneficiary review added to the homepage carousel!');
+      loadSettings();
+    } catch (ex) { showMsg(ex.message, 'error'); }
+  });
 
   document.getElementById('toggleNewCycleBtn').addEventListener('click', () => {
     document.getElementById('newCycleForm').classList.toggle('hidden');

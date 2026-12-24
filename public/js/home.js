@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  const { escapeHtml, formatGhs, formatDate, fetchPublicConfig, initMobileNav, brandLogoSvg } = window.WSF;
+  const { escapeHtml, formatGhs, formatDate, fetchPublicConfig, initMobileNav } = window.WSF;
   initMobileNav();
 
   try {
@@ -24,12 +24,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('statTotalDisbursed').textContent = `${formatGhs(data.stats.historicalDisbursedGhs)}+`;
     document.getElementById('statElectoralAreas').textContent = String(data.stats.electoralAreas);
 
-    // Official MP Portrait (both biography frame and top-right hero logo)
+    // Official MP Portrait (bio frame, top-right hero logo, patron quote avatar)
     if (data.mpPortraitUrl) {
-      const img = document.getElementById('mpPortraitImg');
-      if (img) img.src = data.mpPortraitUrl;
-      const heroLogo = document.getElementById('heroMpLogoImg');
-      if (heroLogo) heroLogo.src = data.mpPortraitUrl;
+      ['mpPortraitImg', 'heroMpLogoImg', 'patronQuoteImg'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.src = data.mpPortraitUrl;
+      });
       const hint = document.getElementById('portraitHint');
       if (hint) hint.textContent = 'Official portrait — Hon. Dr. Abdul Kabiru Tiah Mahama (courtesy of Parliament of Ghana).';
     }
@@ -112,7 +112,255 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>`
       )
       .join('');
+    // Build Campus & Community Photo Gallery Carousel
+    initGalleryCarousel(data.gallerySlides || []);
+
+    // Build Beneficiary Reviews Carousel
+    initReviewsCarousel(data.testimonials || []);
   } catch (err) {
     console.error('[HOME_INIT_ERROR]', err);
+  }
+
+  // Always start Hero Background Carousel immediately
+  initHeroCarousel();
+
+  function initHeroCarousel() {
+    const slides = Array.from(document.querySelectorAll('#heroCarousel .hero-slide'));
+    const dotsWrap = document.getElementById('heroDots');
+    const captionEl = document.getElementById('heroSlideCaption');
+    const prevBtn = document.getElementById('heroPrevBtn');
+    const nextBtn = document.getElementById('heroNextBtn');
+    const heroSection = document.getElementById('heroSection');
+    if (!slides.length || !dotsWrap) return;
+
+    let idx = 0;
+    let timer = null;
+
+    dotsWrap.innerHTML = slides
+      .map((_, i) => `<button type="button" class="carousel-dot ${i === 0 ? 'active' : ''}" aria-label="Show hero image ${i + 1}"></button>`)
+      .join('');
+    const dots = Array.from(dotsWrap.querySelectorAll('.carousel-dot'));
+
+    function show(nextIdx) {
+      idx = (nextIdx + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      if (captionEl) captionEl.textContent = slides[idx].dataset.caption || '';
+    }
+
+    function start() {
+      stop();
+      timer = setInterval(() => show(idx + 1), 5200);
+    }
+    function stop() {
+      if (timer) clearInterval(timer);
+      timer = null;
+    }
+
+    dots.forEach((d, i) => d.addEventListener('click', () => { show(i); start(); }));
+    if (prevBtn) prevBtn.addEventListener('click', () => { show(idx - 1); start(); });
+    if (nextBtn) nextBtn.addEventListener('click', () => { show(idx + 1); start(); });
+    if (heroSection) {
+      heroSection.addEventListener('mouseenter', stop);
+      heroSection.addEventListener('mouseleave', start);
+    }
+    start();
+  }
+
+  function initGalleryCarousel(slides) {
+    const track = document.getElementById('galleryTrack');
+    const thumbsWrap = document.getElementById('galleryThumbs');
+    const dotsWrap = document.getElementById('galleryDots');
+    const counterEl = document.getElementById('galleryCounter');
+    const progressEl = document.getElementById('galleryProgressFill');
+    const prevBtn = document.getElementById('galleryPrevBtn');
+    const nextBtn = document.getElementById('galleryNextBtn');
+    const playPauseBtn = document.getElementById('galleryPlayPauseBtn');
+    const carousel = document.getElementById('galleryCarousel');
+    if (!track || !slides.length) return;
+
+    track.innerHTML = slides
+      .map(
+        (s) => `<div class="gallery-slide">
+          <img src="${escapeHtml(s.src)}" alt="${escapeHtml(s.title)}" loading="lazy" />
+          <div class="gallery-slide-overlay">
+            <div>
+              <strong>${escapeHtml(s.title)}</strong>
+              <span>${escapeHtml(s.caption)}</span>
+            </div>
+          </div>
+        </div>`
+      )
+      .join('');
+
+    thumbsWrap.innerHTML = slides
+      .map(
+        (s, i) => `<button type="button" class="gallery-thumb ${i === 0 ? 'active' : ''}" aria-label="View photo: ${escapeHtml(s.title)}">
+          <img src="${escapeHtml(s.src)}" alt="" />
+        </button>`
+      )
+      .join('');
+
+    dotsWrap.innerHTML = slides
+      .map((_, i) => `<button type="button" class="carousel-dot ${i === 0 ? 'active' : ''}" aria-label="Gallery slide ${i + 1}"></button>`)
+      .join('');
+
+    const thumbs = Array.from(thumbsWrap.querySelectorAll('.gallery-thumb'));
+    const dots = Array.from(dotsWrap.querySelectorAll('.carousel-dot'));
+
+    const intervalMs = 4600;
+    let idx = 0;
+    let elapsed = 0;
+    let paused = false;
+    let hovered = false;
+
+    function go(nextIdx) {
+      idx = (nextIdx + slides.length) % slides.length;
+      track.style.transform = `translateX(-${idx * 100}%)`;
+      thumbs.forEach((t, i) => t.classList.toggle('active', i === idx));
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      if (counterEl) counterEl.textContent = `${idx + 1} / ${slides.length}`;
+      elapsed = 0;
+      if (progressEl) progressEl.style.width = '0%';
+    }
+
+    setInterval(() => {
+      if (paused || hovered) return;
+      elapsed += 100;
+      if (progressEl) progressEl.style.width = `${Math.min((elapsed / intervalMs) * 100, 100)}%`;
+      if (elapsed >= intervalMs) go(idx + 1);
+    }, 100);
+
+    thumbs.forEach((t, i) => t.addEventListener('click', () => go(i)));
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    if (prevBtn) prevBtn.addEventListener('click', () => go(idx - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => go(idx + 1));
+    if (playPauseBtn) {
+      playPauseBtn.addEventListener('click', () => {
+        paused = !paused;
+        playPauseBtn.textContent = paused ? 'Resume Auto-Slide' : 'Pause Auto-Slide';
+      });
+    }
+    if (carousel) {
+      carousel.addEventListener('mouseenter', () => { hovered = true; });
+      carousel.addEventListener('mouseleave', () => { hovered = false; });
+
+      // Touch swipe support for mobile visitors
+      let startX = null;
+      carousel.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+      carousel.addEventListener('touchend', (e) => {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 45) go(dx < 0 ? idx + 1 : idx - 1);
+        startX = null;
+      });
+    }
+    go(0);
+  }
+
+  function initialsOf(name) {
+    return String(name || 'S')
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() || '')
+      .join('');
+  }
+
+  function initReviewsCarousel(items) {
+    const track = document.getElementById('reviewsTrack');
+    const dotsWrap = document.getElementById('reviewsDots');
+    const prevBtn = document.getElementById('reviewsPrevBtn');
+    const nextBtn = document.getElementById('reviewsNextBtn');
+    const viewport = document.getElementById('reviewsViewport');
+    const subNote = document.getElementById('reviewsSubNote');
+    if (!track || !items.length) return;
+
+    const allVerified = items.every((t) => !t.is_sample);
+    if (subNote && allVerified) {
+      subNote.textContent = 'Verified stories submitted by previous Walewale Constituency MP Scholarship beneficiaries.';
+    }
+
+    track.innerHTML = items
+      .map((t) => {
+        const avatarHtml = t.photo_url
+          ? `<img src="${escapeHtml(t.photo_url)}" alt="${escapeHtml(t.full_name)}" />`
+          : escapeHtml(initialsOf(t.full_name));
+        return `<article class="review-card">
+          <div class="review-head">
+            <div class="review-avatar">${avatarHtml}</div>
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <strong style="color:var(--emerald-950);font-size:0.97rem;">${escapeHtml(t.full_name)}</strong>
+                ${t.is_sample ? '<span class="review-sample-tag">Sample</span>' : ''}
+              </div>
+              <div style="font-size:0.8rem;color:var(--emerald-800);font-weight:600;">${escapeHtml(t.institution)}</div>
+              <div style="font-size:0.75rem;color:var(--muted);">${escapeHtml(t.program)}</div>
+            </div>
+          </div>
+          <div class="review-stars" aria-label="Beneficiary award highlight">${escapeHtml(t.phase_label)}${t.award_label ? ` · ${escapeHtml(t.award_label)}` : ''}</div>
+          <p class="review-quote">“${escapeHtml(t.quote)}”</p>
+          <div class="review-meta">
+            <span><strong>Area:</strong> ${escapeHtml(t.electoral_area)}</span>
+            <span style="color:var(--emerald-800);font-weight:600;">${t.is_sample ? 'Demo Entry' : '✓ Verified Scholar'}</span>
+          </div>
+        </article>`;
+      })
+      .join('');
+
+    let idx = 0;
+    let timer = null;
+
+    function perView() {
+      if (window.innerWidth <= 760) return 1;
+      if (window.innerWidth <= 1024) return 2;
+      return 3;
+    }
+
+    function maxIndex() {
+      return Math.max(items.length - perView(), 0);
+    }
+
+    function renderDots() {
+      const count = maxIndex() + 1;
+      dotsWrap.innerHTML = Array.from({ length: count })
+        .map((_, i) => `<button type="button" class="carousel-dot ${i === idx ? 'active' : ''}" aria-label="Show reviews group ${i + 1}"></button>`)
+        .join('');
+      dotsWrap.querySelectorAll('.carousel-dot').forEach((d, i) => d.addEventListener('click', () => { go(i); start(); }));
+    }
+
+    function go(nextIdx) {
+      const max = maxIndex();
+      if (max === 0) {
+        idx = 0;
+        track.style.transform = 'translateX(0)';
+        renderDots();
+        return;
+      }
+      idx = nextIdx > max ? 0 : nextIdx < 0 ? max : nextIdx;
+      const card = track.querySelector('.review-card');
+      const stepPx = card ? card.getBoundingClientRect().width + 22 : 0;
+      track.style.transform = `translateX(-${idx * stepPx}px)`;
+      renderDots();
+    }
+
+    function start() {
+      stop();
+      if (maxIndex() > 0) timer = setInterval(() => go(idx + 1), 6200);
+    }
+    function stop() {
+      if (timer) clearInterval(timer);
+      timer = null;
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', () => { go(idx - 1); start(); });
+    if (nextBtn) nextBtn.addEventListener('click', () => { go(idx + 1); start(); });
+    if (viewport) {
+      viewport.addEventListener('mouseenter', stop);
+      viewport.addEventListener('mouseleave', start);
+    }
+    window.addEventListener('resize', () => go(Math.min(idx, maxIndex())));
+    go(0);
+    start();
   }
 });

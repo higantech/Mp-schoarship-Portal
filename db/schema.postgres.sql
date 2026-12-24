@@ -187,3 +187,21 @@ CREATE TABLE IF NOT EXISTS settings (
   value TEXT NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS testimonials (
+  id BIGSERIAL PRIMARY KEY,
+  full_name TEXT NOT NULL,
+  institution TEXT NOT NULL,
+  program TEXT NOT NULL,
+  electoral_area TEXT NOT NULL,
+  phase_label TEXT NOT NULL DEFAULT 'Phase 2 (2026)',
+  award_label TEXT,
+  quote TEXT NOT NULL,
+  photo_filename TEXT,
+  is_sample BOOLEAN NOT NULL DEFAULT FALSE,
+  is_published BOOLEAN NOT NULL DEFAULT TRUE,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_testimonials_pub ON testimonials(is_published, display_order ASC);

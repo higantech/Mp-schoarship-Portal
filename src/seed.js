@@ -636,7 +636,74 @@ function seedDatabase({ forceSampleData = false } = {}) {
     details: { count: samples.length, cycleId: activeCycle.id },
   });
 
+  seedTestimonials(db);
   return { seeded: true, count: samples.length };
+}
+
+function seedTestimonials(db) {
+  const existingCount = db.prepare('SELECT COUNT(*) AS c FROM testimonials').get().c;
+  if (existingCount > 0) return;
+
+  const items = [
+    {
+      full_name: 'Amina Seidu Braimah',
+      institution: 'University of Ghana (UG), Legon',
+      program: 'BSc Computer Science · Level 300',
+      electoral_area: 'Walewale Central',
+      phase_label: 'Phase 2 (2026)',
+      award_label: 'GH¢2,800 Award',
+      quote: 'Traveling 11 hours from Accra just to drop off paper documents used to cost what I needed for handouts. Being able to apply online and receive my approval by email gave my family real peace of mind.',
+      order: 1,
+    },
+    {
+      full_name: 'Abdul-Rahman Alhassan',
+      institution: 'KNUST, Kumasi',
+      program: 'BSc Civil Engineering · Level 400',
+      electoral_area: 'Janga',
+      phase_label: 'Phase 2 (2026)',
+      award_label: 'GH¢3,500 Award',
+      quote: 'As a final-year engineering student from Janga, this scholarship cleared my remaining facility user fees so I could register for exams on time and stay focused on graduating for our community.',
+      order: 2,
+    },
+    {
+      full_name: 'Mariam Fuseini Yakubu',
+      institution: 'University of Cape Coast (UCC)',
+      program: 'BEd Science · Level 200',
+      electoral_area: 'Wungu',
+      phase_label: 'Phase 1 (2025)',
+      award_label: 'GH¢2,400 Award',
+      quote: 'Cape Coast is over 700 km from Walewale. Saving that transport fare meant everything to my parents. My dream is to return and teach Biology and Chemistry right here in West Mamprusi.',
+      order: 3,
+    },
+    {
+      full_name: 'Hawa Abdulai Karim',
+      institution: 'Nursing & Midwifery Training College',
+      program: 'Registered General Nursing · Level 300',
+      electoral_area: 'Naabo Fong',
+      phase_label: 'Phase 2 (2026)',
+      award_label: 'GH¢2,100 Award',
+      quote: 'I was relieved to see Nursing and Teacher Training students included alongside university scholars. The support helped settle my clinical fees so I can qualify and serve our local health centers.',
+      order: 4,
+    },
+    {
+      full_name: 'Hamza Issifu Dawuda',
+      institution: 'CKT-UTAS, Navrongo',
+      program: 'BSc Agricultural Economics · Level 400',
+      electoral_area: 'Kpasenkpe',
+      phase_label: 'Phase 2 (2026)',
+      award_label: 'GH¢2,000 Award',
+      quote: 'The guaranteed slots for every electoral area show real fairness. Students from smaller rural communities like Kpasenkpe are finally seen, supported, and given an equal chance to succeed.',
+      order: 5,
+    },
+  ];
+
+  const stmt = db.prepare(`
+    INSERT INTO testimonials (full_name, institution, program, electoral_area, phase_label, award_label, quote, photo_filename, is_sample, is_published, display_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?, NULL, 1, 1, ?)
+  `);
+  for (const it of items) {
+    stmt.run(it.full_name, it.institution, it.program, it.electoral_area, it.phase_label, it.award_label, it.quote, it.order);
+  }
 }
 
 if (require.main === module) {
@@ -644,4 +711,4 @@ if (require.main === module) {
   console.log('[SEED]', result);
 }
 
-module.exports = { seedDatabase };
+module.exports = { seedDatabase, seedTestimonials };

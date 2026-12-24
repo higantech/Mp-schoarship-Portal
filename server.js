@@ -56,11 +56,12 @@ const {
   optionalApplicant,
   requireApplicantCsrf,
 } = require('./src/auth');
-const { seedDatabase } = require('./src/seed');
+const { seedDatabase, seedTestimonials } = require('./src/seed');
 
 // Initialize database & ensure initial accounts / active cycle / sample data exist
 const db = getDb();
 seedDatabase();
+seedTestimonials(db);
 
 const app = express();
 app.disable('x-powered-by');
@@ -291,6 +292,25 @@ app.get('/api/public/config', (_req, res) => {
   const customPortrait = getSetting(db, 'mp_portrait_path', '');
   const portraitExists = customPortrait && fs.existsSync(path.join(config.PORTRAIT_DIR, path.basename(customPortrait)));
 
+  const testimonialRows = db
+    .prepare('SELECT id, full_name, institution, program, electoral_area, phase_label, award_label, quote, photo_filename, is_sample FROM testimonials WHERE is_published = 1 ORDER BY display_order ASC, id DESC LIMIT 20')
+    .all()
+    .map((t) => {
+      const hasFile = t.photo_filename && fs.existsSync(path.join(config.PORTRAIT_DIR, path.basename(t.photo_filename)));
+      return {
+        id: t.id,
+        full_name: t.full_name,
+        institution: t.institution,
+        program: t.program,
+        electoral_area: t.electoral_area,
+        phase_label: t.phase_label,
+        award_label: t.award_label || '',
+        quote: t.quote,
+        photo_url: hasFile ? `/images/${path.basename(t.photo_filename)}` : null,
+        is_sample: Boolean(t.is_sample),
+      };
+    });
+
   res.json({
     activeCycle: activeCycle
       ? {
@@ -330,6 +350,49 @@ app.get('/api/public/config', (_req, res) => {
     historicalPhases: HISTORICAL_PHASES,
     mpProfile: MP_PROFILE,
     constituencyInfo: CONSTITUENCY_INFO,
+    testimonials: testimonialRows,
+    gallerySlides: [
+      {
+        src: '/images/hero-scholars.jpg',
+        title: 'University of Ghana Campus, Legon',
+        caption: 'Supporting scholars at UG Legon and all public & private universities nationwide.',
+      },
+      {
+        src: '/images/award-ceremony.jpg',
+        title: 'Nursing & Tertiary Graduates, Northern Ghana',
+        caption: 'Celebrating proud graduates across Nursing Training Colleges, Colleges of Education, and universities.',
+      },
+      {
+        src: '/images/remote-application.jpg',
+        title: 'Digital-First Campus Access',
+        caption: 'Students submit documents online from campus lecture halls and libraries—saving costly travel fare.',
+      },
+      {
+        src: '/images/walewale-landscape.jpg',
+        title: 'Northern Ghana Corridor to Walewale',
+        caption: 'Connecting students hundreds of kilometers away directly back to the Walewale Constituency portal.',
+      },
+      {
+        src: '/images/graduation-celebration.jpg',
+        title: 'Families Celebrating Academic Success',
+        caption: 'Every scholarship eases financial pressure on parents, guardians, and resilient communities.',
+      },
+      {
+        src: '/images/campus-learning.jpg',
+        title: 'Empowering Digital Learning Across Ghana',
+        caption: 'Investing in the next generation of doctors, nurses, teachers, engineers, and community leaders.',
+      },
+      {
+        src: '/images/savannah-community.jpg',
+        title: 'Communities Across West Mamprusi',
+        caption: 'Equitable representation guaranteed across all 31 electoral areas—urban and rural alike.',
+      },
+      {
+        src: '/images/walewale-agriculture.jpg',
+        title: 'Rooted in Walewale’s Agricultural Heritage',
+        caption: 'Supporting children of hardworking farmers, traders, and artisans across our municipality.',
+      },
+    ],
   });
 });
 
@@ -1770,6 +1833,119 @@ app.post(
 app.get('/api/admin/audit', requireAuth, requireRole('super_admin'), (_req, res) => {
   const logs = db.prepare('SELECT * FROM audit_logs ORDER BY id DESC LIMIT 150').all();
   res.json({ logs });
+});
+
+// Beneficiary Reviews / Testimonials Management (Super Admin)
+app.get('/api/admin/testimonials', requireAuth, (_req, res) => {
+  const rows = db.prepare('SELECT * FROM testimonials ORDER BY display_order ASC, id DESC').all().map((t) => ({
+    ...t,
+    photo_url: t.photo_filename && fs.existsSync(path.join(config.PORTRAIT_DIR, path.basename(t.photo_filename)))
+      ? `/images/${path.basename(t.photo_filename)}`
+      : null,
+  }));
+  res.json({ testimonials: rows });
+});
+
+app.post(
+  '/api/admin/testimonials',
+  requireAuth,
+  requireRole('super_admin'),
+  requireCsrf,
+  (req, res, next) => portraitUpload.single('photo')(req, res, (err) => {
+    if (err) {
+      cleanupMulterFiles(req);
+      return res.status(400).json({ error: err.message || 'Photo upload failed.' });
+    }
+    return next();
+  }),
+  (req, res) => {
+    try {
+      const schema = z.object({
+        full_name: z.string().trim().min(2).max(120),
+        institution: z.string().trim().min(2).max(160),
+        program: z.string().trim().min(2).max(140),
+        electoral_area: z.string().trim().min(2).max(100),
+        phase_label: z.string().trim().min(2).max(40).optional().default('Phase 2 (2026)'),
+        award_label: z.string().trim().max(40).optional().default(''),
+        quote: z.string().trim().min(15).max(800),
+        is_sample: z.union([z.literal('1'), z.literal('0'), z.literal('true'), z.literal('false'), z.boolean()]).optional().default(false),
+        is_published: z.union([z.literal('1'), z.literal('0'), z.literal('true'), z.literal('false'), z.boolean()]).optional().default(true),
+      });
+      const parsed = schema.safeParse(req.body);
+      if (!parsed.success) {
+        cleanupMulterFiles(req);
+        return res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid testimonial details.' });
+      }
+      let photoFilename = null;
+      if (req.file) {
+        const detected = detectImageOnly(req.file.path);
+        if (!detected) {
+          cleanupMulterFiles(req);
+          return res.status(400).json({ error: 'Only genuine JPEG or PNG photos are allowed.' });
+        }
+        photoFilename = `beneficiary-${Date.now()}-${crypto.randomUUID().slice(0, 8)}${detected.ext}`;
+        fs.renameSync(req.file.path, path.join(config.PORTRAIT_DIR, photoFilename));
+      }
+
+      const d = parsed.data;
+      const isSample = d.is_sample === true || d.is_sample === '1' || d.is_sample === 'true' ? 1 : 0;
+      const isPub = d.is_published === false || d.is_published === '0' || d.is_published === 'false' ? 0 : 1;
+      const maxOrd = db.prepare('SELECT COALESCE(MAX(display_order), 0) AS m FROM testimonials').get().m;
+
+      const r = db.prepare(`
+        INSERT INTO testimonials (full_name, institution, program, electoral_area, phase_label, award_label, quote, photo_filename, is_sample, is_published, display_order)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(d.full_name, d.institution, d.program, d.electoral_area, d.phase_label, d.award_label || null, d.quote, photoFilename, isSample, isPub, maxOrd + 1);
+
+      logAudit(db, {
+        actorId: req.auth.user_id,
+        actorEmail: req.auth.email,
+        action: 'TESTIMONIAL_CREATED',
+        entityType: 'testimonial',
+        entityId: Number(r.lastInsertRowid),
+        details: { full_name: d.full_name },
+        ipAddress: req.ip,
+      });
+
+      res.status(201).json({ success: true, id: Number(r.lastInsertRowid) });
+    } catch (err) {
+      cleanupMulterFiles(req);
+      console.error('[TESTIMONIAL_CREATE_ERROR]', err);
+      res.status(500).json({ error: 'Could not save beneficiary story.' });
+    }
+  }
+);
+
+app.patch('/api/admin/testimonials/:id', requireAuth, requireRole('super_admin'), requireCsrf, (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const existing = Number.isFinite(id) ? db.prepare('SELECT * FROM testimonials WHERE id = ?').get(id) : null;
+  if (!existing) return res.status(404).json({ error: 'Beneficiary story not found.' });
+
+  const nextPub = req.body?.is_published !== undefined ? (req.body.is_published ? 1 : 0) : existing.is_published;
+  const nextSample = req.body?.is_sample !== undefined ? (req.body.is_sample ? 1 : 0) : existing.is_sample;
+  db.prepare("UPDATE testimonials SET is_published = ?, is_sample = ?, updated_at = datetime('now') WHERE id = ?").run(nextPub, nextSample, id);
+  res.json({ success: true });
+});
+
+app.delete('/api/admin/testimonials/:id', requireAuth, requireRole('super_admin'), requireCsrf, (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const existing = Number.isFinite(id) ? db.prepare('SELECT * FROM testimonials WHERE id = ?').get(id) : null;
+  if (!existing) return res.status(404).json({ error: 'Beneficiary story not found.' });
+
+  if (existing.photo_filename && existing.photo_filename.startsWith('beneficiary-')) {
+    safeUnlink(safeResolveInside(config.PORTRAIT_DIR, existing.photo_filename));
+  }
+  db.prepare('DELETE FROM testimonials WHERE id = ?').run(id);
+  logAudit(db, {
+    actorId: req.auth.user_id,
+    actorEmail: req.auth.email,
+    action: 'TESTIMONIAL_DELETED',
+    entityType: 'testimonial',
+    entityId: id,
+    details: { full_name: existing.full_name },
+    ipAddress: req.ip,
+  });
+  res.json({ success: true });
 });
 
 app.post('/api/admin/change-password', requireAuth, requireCsrf, (req, res) => {

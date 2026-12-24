@@ -29,6 +29,7 @@
         <a href="#mp-profile">About the MP</a>
         <a href="#constituency">Walewale</a>
         <a href="#impact">Impact</a>
+        <a href="#reviews">Stories</a>
         <a href="#documents">Requirements</a>
         <a href="/status">Track Status</a>
       </nav>
@@ -42,9 +43,16 @@
   </header>
 
   <main>
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero-bg"></div>
+    <!-- HERO WITH AUTO-ROTATING PHOTO CAROUSEL -->
+    <section class="hero" id="heroSection">
+      <div class="hero-carousel" id="heroCarousel" aria-hidden="true">
+        <div class="hero-slide active" style="background-image:url('/images/hero-scholars.jpg');" data-caption="University of Ghana Campus, Legon — Open to All Accredited Institutions"></div>
+        <div class="hero-slide" style="background-image:url('/images/award-ceremony.jpg');" data-caption="Nursing &amp; Tertiary Graduates Celebrating in Northern Ghana"></div>
+        <div class="hero-slide" style="background-image:url('/images/remote-application.jpg');" data-caption="Ghanaian Tertiary Students Working Remotely Online"></div>
+        <div class="hero-slide" style="background-image:url('/images/walewale-landscape.jpg');" data-caption="Northern Ghana Corridor Connecting Students Back to Walewale"></div>
+        <div class="hero-slide" style="background-image:url('/images/graduation-celebration.jpg');" data-caption="Proud Families Celebrating Academic Success"></div>
+      </div>
+      <div class="hero-bg-overlay"></div>
       <div class="container hero-grid">
         <div>
           <div class="hero-title-row">
@@ -83,6 +91,17 @@
             Already applied? <a href="/status" style="color:var(--gold-200);text-decoration:underline;">Check status or print award letter</a>
           </p>
         </aside>
+      </div>
+
+      <div class="container">
+        <div class="hero-carousel-controls">
+          <span class="hero-slide-caption" id="heroSlideCaption">University of Ghana Campus, Legon — Open to All Accredited Institutions</span>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="carousel-dots" id="heroDots" aria-label="Hero slide controls"></div>
+            <button type="button" class="carousel-arrow" id="heroPrevBtn" aria-label="Previous background photo">‹</button>
+            <button type="button" class="carousel-arrow" id="heroNextBtn" aria-label="Next background photo">›</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -277,7 +296,32 @@
             <span>Strategically positioned along the Tamale–Bolgatanga corridor across 2,602 km² of fertile savannah land.</span>
           </div>
         </div>
-        <span class="photo-credit">Photos: Real documentary photographs via Parliament of Ghana &amp; Wikimedia Commons (University of Ghana, Northern Ghana Corridor, Northern Ghana Tertiary Graduation, GTUC).</span>
+        <span class="photo-credit">Photos: Real documentary photographs via Parliament of Ghana &amp; Wikimedia Commons (University of Ghana, Northern Ghana Corridor, Northern Ghana Tertiary Graduation, GTUC, West Mamprusi).</span>
+
+        <!-- INTERACTIVE PHOTO GALLERY CAROUSEL -->
+        <div class="mt-4" id="photo-gallery">
+          <div class="flex-between" style="margin-bottom:14px;">
+            <div>
+              <span class="eyebrow">Campus &amp; Community Gallery</span>
+              <h3 style="font-family:var(--font-serif);font-size:1.5rem;color:var(--emerald-950);margin:8px 0 0;">Across Campuses &amp; Walewale Communities</h3>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="btn btn-outline btn-sm" id="galleryPlayPauseBtn">Pause Auto-Slide</button>
+              <span class="mono text-muted" style="font-size:0.8rem;" id="galleryCounter">1 / 8</span>
+            </div>
+          </div>
+
+          <div class="gallery-carousel" id="galleryCarousel">
+            <button type="button" class="carousel-arrow gallery-nav-btn gallery-prev" id="galleryPrevBtn" aria-label="Previous gallery photo">‹</button>
+            <div class="gallery-track" id="galleryTrack"></div>
+            <button type="button" class="carousel-arrow gallery-nav-btn gallery-next" id="galleryNextBtn" aria-label="Next gallery photo">›</button>
+            <div class="gallery-progress"><div class="gallery-progress-fill" id="galleryProgressFill"></div></div>
+            <div class="gallery-bar">
+              <div class="gallery-thumbs" id="galleryThumbs"></div>
+              <div class="carousel-dots carousel-dots-dark" id="galleryDots"></div>
+            </div>
+          </div>
+        </div>
 
         <div class="grid-4 mt-4">
           <div class="card">
@@ -491,8 +535,45 @@
       </div>
     </section>
 
+    <!-- BENEFICIARY REVIEWS & VOICES -->
+    <section class="section" id="reviews">
+      <div class="container">
+        <div class="section-header center">
+          <span class="eyebrow">Beneficiary Voices &amp; Stories</span>
+          <h2>Reviews From Previous Scholarship Beneficiaries</h2>
+          <p>How fee support from the MP Scholarship Fund helps students across universities, Nursing Training Colleges, and Colleges of Education stay enrolled and thrive.</p>
+        </div>
+
+        <!-- Published Patron Statement (Real Quote from Hon. Dr. Kabiru Mahama) -->
+        <div class="patron-quote-card">
+          <div class="patron-quote-avatar">
+            <img src="/images/dr-kabiru-mp.jpg" id="patronQuoteImg" alt="Hon. Dr. Abdul Kabiru Tiah Mahama" />
+          </div>
+          <div>
+            <p class="patron-quote-text">“Initially, we earmarked GH¢100,000 for 80 to 90 students across the constituency—but following the huge number of applicants, we doubled it to about GH¢200,000 for 148 students in Phase 1, and expanded further to 278 students totaling GH¢385,150 in Phase 2.”</p>
+            <div style="font-size:0.86rem;color:var(--gold-200);font-weight:700;">Hon. Dr. Abdul Kabiru Tiah Mahama</div>
+            <div style="font-size:0.78rem;color:#c7ddd1;">Member of Parliament, Walewale Constituency · Published remarks at the Walewale Social Centre</div>
+          </div>
+        </div>
+
+        <div class="flex-between" style="margin-bottom:14px;">
+          <span class="text-muted" style="font-size:0.84rem;" id="reviewsSubNote">Showing sample preview stories matching seeded demo scholars. Secretariat admins can upload real beneficiary portraits &amp; verified reviews inside the Admin Dashboard.</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <button type="button" class="carousel-arrow carousel-arrow-dark" id="reviewsPrevBtn" aria-label="Previous review">‹</button>
+            <button type="button" class="carousel-arrow carousel-arrow-dark" id="reviewsNextBtn" aria-label="Next review">›</button>
+          </div>
+        </div>
+
+        <div class="reviews-viewport" id="reviewsViewport">
+          <div class="reviews-track" id="reviewsTrack"></div>
+        </div>
+
+        <div class="carousel-dots carousel-dots-dark mt-3" id="reviewsDots" style="justify-content:center;"></div>
+      </div>
+    </section>
+
     <!-- REQUIRED DOCUMENTS CHECKLIST -->
-    <section class="section" id="documents">
+    <section class="section section-alt" id="documents">
       <div class="container">
         <div class="section-header center">
           <span class="eyebrow">Before You Apply</span>
@@ -509,7 +590,7 @@
     </section>
 
     <!-- FAQ -->
-    <section class="section section-alt" id="faq">
+    <section class="section" id="faq">
       <div class="container">
         <div class="section-header center">
           <span class="eyebrow">Frequently Asked Questions</span>
@@ -582,6 +663,8 @@
           <ul class="footer-links">
             <li><a href="#mp-profile">About the MP</a></li>
             <li><a href="#constituency">Walewale Constituency</a></li>
+            <li><a href="#photo-gallery">Photo Gallery</a></li>
+            <li><a href="#reviews">Beneficiary Stories</a></li>
             <li><a href="#impact">Impact &amp; Allocation</a></li>
             <li><a href="#documents">Required Documents</a></li>
           </ul>
