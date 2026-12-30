@@ -273,6 +273,21 @@ function formatPublicApplication(appRow, docs, cycle) {
   };
 }
 
+function resolveTestimonialPhotoUrl(photoFilename) {
+  if (!photoFilename) return null;
+  if (photoFilename.startsWith('static:')) {
+    const clean = path.basename(photoFilename.slice('static:'.length));
+    if (/^[a-z0-9._-]+\.(jpg|jpeg|png|webp)$/i.test(clean) && fs.existsSync(path.join(config.PUBLIC_DIR, 'images', 'scholars', clean))) {
+      return `/images/scholars/${clean}`;
+    }
+    return null;
+  }
+  const clean = path.basename(photoFilename);
+  return fs.existsSync(path.join(config.PORTRAIT_DIR, clean))
+    ? `${config.MEDIA_URL_PREFIX}/${clean}`
+    : null;
+}
+
 // ============================================================
 // PUBLIC APIs
 // ============================================================
@@ -295,21 +310,18 @@ app.get('/api/public/config', (_req, res) => {
   const testimonialRows = db
     .prepare('SELECT id, full_name, institution, program, electoral_area, phase_label, award_label, quote, photo_filename, is_sample FROM testimonials WHERE is_published = 1 ORDER BY display_order ASC, id DESC LIMIT 20')
     .all()
-    .map((t) => {
-      const hasFile = t.photo_filename && fs.existsSync(path.join(config.PORTRAIT_DIR, path.basename(t.photo_filename)));
-      return {
-        id: t.id,
-        full_name: t.full_name,
-        institution: t.institution,
-        program: t.program,
-        electoral_area: t.electoral_area,
-        phase_label: t.phase_label,
-        award_label: t.award_label || '',
-        quote: t.quote,
-        photo_url: hasFile ? `${config.MEDIA_URL_PREFIX}/${path.basename(t.photo_filename)}` : null,
-        is_sample: Boolean(t.is_sample),
-      };
-    });
+    .map((t) => ({
+      id: t.id,
+      full_name: t.full_name,
+      institution: t.institution,
+      program: t.program,
+      electoral_area: t.electoral_area,
+      phase_label: t.phase_label,
+      award_label: t.award_label || '',
+      quote: t.quote,
+      photo_url: resolveTestimonialPhotoUrl(t.photo_filename),
+      is_sample: Boolean(t.is_sample),
+    }));
 
   res.json({
     activeCycle: activeCycle
@@ -1849,9 +1861,7 @@ app.get('/api/admin/audit', requireAuth, requireRole('super_admin'), (_req, res)
 app.get('/api/admin/testimonials', requireAuth, (_req, res) => {
   const rows = db.prepare('SELECT * FROM testimonials ORDER BY display_order ASC, id DESC').all().map((t) => ({
     ...t,
-    photo_url: t.photo_filename && fs.existsSync(path.join(config.PORTRAIT_DIR, path.basename(t.photo_filename)))
-      ? `${config.MEDIA_URL_PREFIX}/${path.basename(t.photo_filename)}`
-      : null,
+    photo_url: resolveTestimonialPhotoUrl(t.photo_filename),
   }));
   res.json({ testimonials: rows });
 });
