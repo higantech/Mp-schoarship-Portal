@@ -2000,6 +2000,11 @@ app.get(['/favicon.ico', '/favicon.png'], (_req, res) => {
 // ============================================================
 
 app.get('/', (_req, res) => res.sendFile(path.join(config.PUBLIC_DIR, 'index.html')));
+app.get('/about-mp', (_req, res) => res.sendFile(path.join(config.PUBLIC_DIR, 'about-mp.html')));
+app.get('/walewale', (_req, res) => res.sendFile(path.join(config.PUBLIC_DIR, 'walewale.html')));
+app.get('/impact', (_req, res) => res.sendFile(path.join(config.PUBLIC_DIR, 'impact.html')));
+app.get('/stories', (_req, res) => res.sendFile(path.join(config.PUBLIC_DIR, 'stories.html')));
+app.get('/requirements', (_req, res) => res.sendFile(path.join(config.PUBLIC_DIR, 'requirements.html')));
 app.get('/apply', (_req, res) => res.sendFile(path.join(config.PUBLIC_DIR, 'apply.html')));
 app.get('/status', (_req, res) => res.sendFile(path.join(config.PUBLIC_DIR, 'status.html')));
 app.get('/portal', (_req, res) => res.sendFile(path.join(config.PUBLIC_DIR, 'portal.html')));

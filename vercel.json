@@ -8,6 +8,11 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index.js" },
     { "source": "/media/(.*)", "destination": "/api/index.js" },
+    { "source": "/about-mp", "destination": "/api/index.js" },
+    { "source": "/walewale", "destination": "/api/index.js" },
+    { "source": "/impact", "destination": "/api/index.js" },
+    { "source": "/stories", "destination": "/api/index.js" },
+    { "source": "/requirements", "destination": "/api/index.js" },
     { "source": "/apply", "destination": "/api/index.js" },
     { "source": "/portal", "destination": "/api/index.js" },
     { "source": "/status", "destination": "/api/index.js" },
