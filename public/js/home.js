@@ -13,6 +13,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Start Hero Background Carousel immediately on Home
   initHeroCarousel();
+  // Start MP Portrait Switcher on About MP page
+  initMpPortraitGallery();
 
   try {
     const data = await fetchPublicConfig();
@@ -40,11 +42,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Official MP Portrait (wherever present)
     if (data.mpPortraitUrl) {
-      ['mpPortraitImg', 'heroMpLogoImg', 'patronQuoteImg'].forEach((id) => {
+      ['heroMpLogoImg', 'patronQuoteImg'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.src = data.mpPortraitUrl;
       });
-      setText('portraitHint', 'Official portrait — Hon. Dr. Abdul Kabiru Tiah Mahama (Parliament of Ghana).');
+      // Only override primary portrait slot if an admin uploaded a custom portrait photo
+      const isCustomPortrait = !data.mpPortraitUrl.startsWith('/images/dr-kabiru-mp.jpg');
+      if (isCustomPortrait) {
+        const mainPortrait = document.getElementById('mpPortraitImg');
+        if (mainPortrait) mainPortrait.src = data.mpPortraitUrl;
+        const firstThumb = document.querySelector('#mpPortraitThumbs .portrait-thumb');
+        if (firstThumb) {
+          firstThumb.dataset.src = data.mpPortraitUrl;
+          const thumbImg = firstThumb.querySelector('img');
+          if (thumbImg) thumbImg.src = data.mpPortraitUrl;
+        }
+      }
+      setText('portraitHint', 'Official portraits — Hon. Dr. Abdul Kabiru Tiah Mahama (Parliament of Ghana).');
     }
 
     // MP Profile (/about-mp)
@@ -187,6 +201,73 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   } catch (err) {
     console.error('[PAGE_INIT_ERROR]', err);
+  }
+
+  function initMpPortraitGallery() {
+    const imgEl = document.getElementById('mpPortraitImg');
+    const thumbs = Array.from(document.querySelectorAll('#mpPortraitThumbs .portrait-thumb'));
+    const container = document.getElementById('mpPortraitCarousel');
+    const prevBtn = document.getElementById('mpPortraitPrevBtn');
+    const nextBtn = document.getElementById('mpPortraitNextBtn');
+    const counterEl = document.getElementById('mpPortraitCounter');
+    const hintEl = document.getElementById('portraitHint');
+    if (!imgEl || !thumbs.length) return;
+
+    let idx = 0;
+    let timer = null;
+    let switchTimeout = null;
+
+    function show(nextIdx) {
+      idx = (nextIdx + thumbs.length) % thumbs.length;
+      const t = thumbs[idx];
+      const nextSrc = t.dataset.src;
+      const nextPos = t.dataset.pos || 'center 12%';
+      const nextAlt = t.dataset.alt || 'Hon. Dr. Abdul Kabiru Tiah Mahama';
+      const nextCaption = t.dataset.caption || '';
+
+      thumbs.forEach((btn, i) => {
+        const active = i === idx;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      if (counterEl) counterEl.textContent = `${idx + 1} / ${thumbs.length}`;
+      if (hintEl && nextCaption) hintEl.textContent = nextCaption;
+
+      if (switchTimeout) clearTimeout(switchTimeout);
+      imgEl.classList.add('is-switching');
+      switchTimeout = setTimeout(() => {
+        if (nextSrc) imgEl.src = nextSrc;
+        imgEl.style.objectPosition = nextPos;
+        imgEl.alt = nextAlt;
+        imgEl.classList.remove('is-switching');
+      }, 150);
+    }
+
+    function start() {
+      stop();
+      timer = setInterval(() => show(idx + 1), 6000);
+    }
+    function stop() {
+      if (timer) clearInterval(timer);
+      timer = null;
+    }
+
+    thumbs.forEach((btn, i) => btn.addEventListener('click', () => { show(i); start(); }));
+    if (prevBtn) prevBtn.addEventListener('click', () => { show(idx - 1); start(); });
+    if (nextBtn) nextBtn.addEventListener('click', () => { show(idx + 1); start(); });
+    if (container) {
+      container.addEventListener('mouseenter', stop);
+      container.addEventListener('mouseleave', start);
+      let startX = null;
+      container.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+      container.addEventListener('touchend', (e) => {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 40) { show(dx < 0 ? idx + 1 : idx - 1); start(); }
+        startX = null;
+      });
+    }
+    start();
   }
 
   function initHeroCarousel() {

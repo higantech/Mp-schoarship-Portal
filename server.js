@@ -340,7 +340,7 @@ app.get('/api/public/config', (_req, res) => {
       currentCycleAwardedGhs: liveAwarded,
     },
     announcement: getSetting(db, 'portal_announcement', ''),
-    mpPortraitUrl: portraitExists ? `${config.MEDIA_URL_PREFIX}/${path.basename(customPortrait)}` : '/images/dr-kabiru-mp.jpg',
+    mpPortraitUrl: portraitExists ? `${config.MEDIA_URL_PREFIX}/${path.basename(customPortrait)}` : '/images/dr-kabiru-mp.jpg?v=2',
     maxFileSizeMb: config.MAX_FILE_SIZE_MB,
     electoralAreas: ELECTORAL_AREAS,
     institutions: INSTITUTIONS,
@@ -386,6 +386,16 @@ app.get('/api/public/config', (_req, res) => {
         src: '/images/savannah-community.jpg',
         title: 'Communities Across West Mamprusi',
         caption: 'Equitable representation guaranteed across all 31 electoral areas—urban and rural alike.',
+      },
+      {
+        src: '/images/dr-kabiru-office.jpg?v=2',
+        title: 'Patron at Work — Hon. Dr. Abdul Kabiru Tiah Mahama',
+        caption: 'Championing digital access and transparent tuition support for Walewale Constituency scholars.',
+      },
+      {
+        src: '/images/dr-kabiru-parliament.jpg?v=2',
+        title: 'Committee Leadership — 9th Parliament of Ghana',
+        caption: 'Representing West Mamprusi communities in Parliament on Finance, Information & Communications.',
       },
       {
         src: '/images/walewale-agriculture.jpg',
