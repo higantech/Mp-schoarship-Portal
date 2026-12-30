@@ -224,13 +224,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // Logout
-  document.getElementById('portalLogoutBtn').addEventListener('click', async () => {
+  // Logout (header + dashboard buttons)
+  async function performLogout() {
     await fetch('/api/applicant/logout', { method: 'POST' });
     state.applicant = null;
     state.csrfToken = null;
     showSignedOut();
-  });
+  }
+  document.getElementById('portalLogoutBtn').addEventListener('click', performLogout);
+  const dashLogoutBtn = document.getElementById('dashLogoutBtn');
+  if (dashLogoutBtn) dashLogoutBtn.addEventListener('click', performLogout);
 
   // Save profile
   document.getElementById('profileForm').addEventListener('submit', async (e) => {

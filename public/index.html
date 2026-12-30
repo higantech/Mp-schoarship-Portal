@@ -26,19 +26,24 @@
 
       <nav class="nav-links" id="mainNavLinks">
         <a href="/" class="active">Home</a>
-        <a href="#why-digital">Why Digital</a>
-        <a href="#mp-profile">About the MP</a>
+        <a href="#mp-profile">About MP</a>
         <a href="#constituency">Walewale</a>
         <a href="#impact">Impact</a>
         <a href="#reviews">Stories</a>
-        <a href="#documents">Requirements</a>
-        <a href="/status">Track Status</a>
+        <a href="#documents">Docs</a>
+        <a href="/status">Status</a>
+        <div class="nav-mobile-ctas">
+          <a href="/portal" class="btn btn-outline btn-sm">Student Portal</a>
+          <a href="/apply" class="btn btn-primary btn-sm">Apply Online</a>
+        </div>
       </nav>
 
       <div class="nav-actions">
         <a href="/portal" class="btn btn-outline btn-sm">Student Portal</a>
         <a href="/apply" class="btn btn-primary btn-sm">Apply Online</a>
-        <button class="mobile-toggle" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
+        <button class="mobile-toggle" id="mobileMenuBtn" aria-label="Toggle navigation" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6.5" x2="20" y2="6.5"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17.5" x2="20" y2="17.5"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -57,23 +62,23 @@
       <div class="container hero-grid">
         <div>
           <div class="hero-title-row">
-            <span class="eyebrow eyebrow-dark">Official Digital Portal · North East Region, Ghana</span>
+            <span class="eyebrow eyebrow-dark">Walewale · North East Region</span>
             <a href="#mp-profile" class="hero-mp-logo" title="Hon. Dr. Abdul Kabiru Tiah Mahama — MP, Walewale Constituency">
               <img src="/images/dr-kabiru-mp.jpg" id="heroMpLogoImg" alt="Hon. Dr. Abdul Kabiru Tiah Mahama official portrait" />
             </a>
           </div>
-          <h1>Supporting Brilliant Scholars of <span>Walewale Constituency</span> — Across All Tertiary Institutions</h1>
+          <h1>Supporting Scholars of <span>Walewale Constituency</span></h1>
           <p class="hero-lead">
-            Initiated by <strong>Hon. Dr. Abdul Kabiru Tiah Mahama</strong>, the MP Scholarship Fund supports deserving students from less privileged backgrounds across <strong>all accredited universities, technical universities, Nursing &amp; Midwifery Training Colleges, Colleges of Education (Teacher Training), and Colleges of Agriculture</strong> in Ghana. Create an account, apply online, and upload documents remotely without traveling back to Walewale.
+            Initiated by <strong>Hon. Dr. Abdul Kabiru Tiah Mahama</strong> for students at <strong>all universities, Nursing &amp; Midwifery Training Colleges, and Colleges of Education</strong> in Ghana. Apply online from campus—no travel required.
           </p>
           <div class="hero-ctas">
             <a href="/portal?tab=register" class="btn btn-gold btn-lg">Create Account &amp; Apply →</a>
             <a href="/portal" class="btn btn-outline-light btn-lg">Student Sign In</a>
           </div>
           <div class="hero-meta">
-            <span>✓ All Tertiary Institutions Eligible</span>
-            <span>✓ Encrypted Document Uploads</span>
-            <span>✓ Official Email Approval Notices</span>
+            <span>✓ All Tertiary Schools</span>
+            <span>✓ Secure Uploads</span>
+            <span>✓ Email Approvals</span>
           </div>
         </div>
 
@@ -138,31 +143,29 @@
     <section class="section" id="why-digital">
       <div class="container">
         <div class="section-header center">
-          <span class="eyebrow">Transforming Access &amp; Fairness</span>
-          <h2>No Student Should Miss a Scholarship Because of Distance</h2>
-          <p>Previously, students studying hundreds of kilometers away had to travel home to Walewale just to drop off paper envelopes and wait for a phone call. This platform replaces that burden with secure, transparent digital review.</p>
+          <span class="eyebrow">Why Digital</span>
+          <h2>Apply From Campus. Skip the Long Journey.</h2>
+          <p>Students no longer need to spend transport fare traveling home just to submit paper files.</p>
         </div>
 
         <div class="compare-grid">
           <div class="compare-card compare-old">
-            <span class="eyebrow" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca;align-self:flex-start;">Before · Paper-Based Process</span>
-            <h3 style="font-family:var(--font-serif);margin:0;color:#6e1d14;">Costly Travel &amp; Uncertain Wait</h3>
+            <span class="eyebrow" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca;align-self:flex-start;">Before</span>
+            <h3 style="font-family:var(--font-serif);margin:0;color:#6e1d14;">Costly Paper Submissions</h3>
             <ul class="compare-list">
-              <li><span class="compare-icon">✕</span><span>Students at <strong>UG Legon (632 km)</strong>, <strong>KNUST (468 km)</strong>, or <strong>UCC (718 km)</strong> traveled 8–13 hours each way just to hand-deliver documents.</span></li>
-              <li><span class="compare-icon">✕</span><span>Hundreds of Ghana cedis spent on transport—funds desperately needed for school fees and books.</span></li>
-              <li><span class="compare-icon">✕</span><span>Manual sorting of paper envelopes risked misplacement, missed deadlines, and slow verification.</span></li>
-              <li><span class="compare-icon">✕</span><span>Applicants relied solely on phone calls with no reference number, tracking portal, or written email confirmation.</span></li>
+              <li><span class="compare-icon">✕</span><span>8–13 hr trips from UG, KNUST, or UCC to hand-deliver documents.</span></li>
+              <li><span class="compare-icon">✕</span><span>Heavy transport costs taken from fee money.</span></li>
+              <li><span class="compare-icon">✕</span><span>Wait for phone calls with no tracking number.</span></li>
             </ul>
           </div>
 
           <div class="compare-card compare-new">
-            <span class="eyebrow eyebrow-dark" style="align-self:flex-start;">Now · Digital Scholarship Portal</span>
-            <h3 style="font-family:var(--font-serif);margin:0;color:#fff;">Secure, Fast &amp; Fully Transparent</h3>
+            <span class="eyebrow eyebrow-dark" style="align-self:flex-start;">Now</span>
+            <h3 style="font-family:var(--font-serif);margin:0;color:#fff;">Fast, Secure Online Portal</h3>
             <ul class="compare-list">
-              <li><span class="compare-icon">✓</span><span>Apply in under 10 minutes from any campus phone or laptop—upload PDFs/scans securely over encrypted forms.</span></li>
-              <li><span class="compare-icon">✓</span><span>Every file undergoes <strong>server-side magic-byte verification</strong> and is stored in private, non-public encrypted storage.</span></li>
-              <li><span class="compare-icon">✓</span><span>Committee members review, score with a standardized rubric, and verify documents inside an audited Admin Dashboard.</span></li>
-              <li><span class="compare-icon">✓</span><span>Instant Reference ID, 24/7 online Status Tracker, automated <strong>email approval notices</strong>, and printable Award Letters.</span></li>
+              <li><span class="compare-icon">✓</span><span>Upload PDF/JPG/PNG files from any phone in minutes.</span></li>
+              <li><span class="compare-icon">✓</span><span>Verified private storage &amp; fair rubric review.</span></li>
+              <li><span class="compare-icon">✓</span><span>Live tracking, email approvals &amp; printable Award Letter.</span></li>
             </ul>
           </div>
         </div>
@@ -285,9 +288,9 @@
     <section class="section" id="constituency">
       <div class="container">
         <div class="section-header">
-          <span class="eyebrow">West Mamprusi Municipal Assembly · North East Region</span>
-          <h2>Discover the Walewale Constituency</h2>
-          <p>A vibrant cultural, agricultural, and commercial gateway linking Northern Ghana with the Upper East Region and beyond—home to resilient communities and a rapidly rising generation of scholars.</p>
+          <span class="eyebrow">West Mamprusi Municipal · North East Region</span>
+          <h2>About Walewale Constituency</h2>
+          <p>A vibrant cultural and trade hub linking Northern Ghana with the Upper East—home to 31 electoral areas and a growing generation of scholars.</p>
         </div>
 
         <div class="photo-banner mb-0">
@@ -451,9 +454,9 @@
     <section class="section section-alt" id="impact">
       <div class="container">
         <div class="section-header center">
-          <span class="eyebrow">Measurable Constituency Impact</span>
-          <h2>Expanding Opportunity Phase by Phase</h2>
-          <p>Between Phase 1 (2025) and Phase 2 (December 21, 2026), scholarship beneficiaries grew by <strong>87.8%</strong>, with transparent slot distribution across all 31 electoral areas.</p>
+          <span class="eyebrow">Measurable Impact</span>
+          <h2>Growing Opportunity Phase by Phase</h2>
+          <p>Beneficiaries grew <strong>87.8%</strong> from Phase 1 (148) to Phase 2 (278 · GH¢385,150).</p>
         </div>
 
         <div class="grid-2">
@@ -540,9 +543,9 @@
     <section class="section" id="reviews">
       <div class="container">
         <div class="section-header center">
-          <span class="eyebrow">Beneficiary Voices &amp; Stories</span>
-          <h2>Reviews From Previous Scholarship Beneficiaries</h2>
-          <p>How fee support from the MP Scholarship Fund helps students across universities, Nursing Training Colleges, and Colleges of Education stay enrolled and thrive.</p>
+          <span class="eyebrow">Beneficiary Voices</span>
+          <h2>Stories From Past Scholars</h2>
+          <p>Real impact across universities, Nursing Training Colleges, and Colleges of Education.</p>
         </div>
 
         <!-- Published Patron Statement (Real Quote from Hon. Dr. Kabiru Mahama) -->
@@ -551,14 +554,14 @@
             <img src="/images/dr-kabiru-mp.jpg" id="patronQuoteImg" alt="Hon. Dr. Abdul Kabiru Tiah Mahama" />
           </div>
           <div>
-            <p class="patron-quote-text">“Initially, we earmarked GH¢100,000 for 80 to 90 students across the constituency—but following the huge number of applicants, we doubled it to about GH¢200,000 for 148 students in Phase 1, and expanded further to 278 students totaling GH¢385,150 in Phase 2.”</p>
+            <p class="patron-quote-text">“We doubled Phase 1 to GH¢200,000 for 148 students—and expanded Phase 2 to 278 students totaling GH¢385,150 across all 31 electoral areas.”</p>
             <div style="font-size:0.86rem;color:var(--gold-200);font-weight:700;">Hon. Dr. Abdul Kabiru Tiah Mahama</div>
-            <div style="font-size:0.78rem;color:#c7ddd1;">Member of Parliament, Walewale Constituency · Published remarks at the Walewale Social Centre</div>
+            <div style="font-size:0.78rem;color:#c7ddd1;">MP, Walewale Constituency · Walewale Social Centre</div>
           </div>
         </div>
 
         <div class="flex-between" style="margin-bottom:14px;">
-          <span class="text-muted" style="font-size:0.84rem;" id="reviewsSubNote">Showing sample preview stories matching seeded demo scholars. Secretariat admins can upload real beneficiary portraits &amp; verified reviews inside the Admin Dashboard.</span>
+          <span class="text-muted" style="font-size:0.8rem;" id="reviewsSubNote">Sample preview stories — verified photos &amp; quotes can be managed in Admin.</span>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
             <button type="button" class="carousel-arrow carousel-arrow-dark" id="reviewsPrevBtn" aria-label="Previous review">‹</button>
             <button type="button" class="carousel-arrow carousel-arrow-dark" id="reviewsNextBtn" aria-label="Next review">›</button>
@@ -578,8 +581,8 @@
       <div class="container">
         <div class="section-header center">
           <span class="eyebrow">Before You Apply</span>
-          <h2>Required Supporting Documents</h2>
-          <p>Prepare clear PDF, JPG, or PNG scans (max 5 MB per file) before starting your application so you can finish in one smooth session.</p>
+          <h2>Required Documents</h2>
+          <p>Upload clear PDF, JPG, or PNG files (max 5 MB each).</p>
         </div>
 
         <div class="grid-4" id="docsChecklistGrid"></div>
@@ -600,28 +603,24 @@
 
         <div class="faq-list">
           <details class="faq-item" open>
-            <summary>Which schools and institutions are eligible to apply?</summary>
-            <p>The scholarship is open to <strong>ALL accredited tertiary institutions in Ghana</strong>—including public and private universities, technical universities, <strong>Nursing &amp; Midwifery Training Colleges (NMTCs)</strong>, <strong>Colleges of Education (Teacher Training Colleges)</strong>, Health Training Institutions, and Colleges of Agriculture.</p>
+            <summary>Which schools are eligible?</summary>
+            <p><strong>All accredited tertiary schools in Ghana</strong> — universities, technical universities, Nursing &amp; Midwifery Training Colleges, Colleges of Education, and Colleges of Agriculture.</p>
           </details>
           <details class="faq-item">
-            <summary>Do I still need to travel to Walewale to submit hard copies?</summary>
-            <p>No. This online portal completely replaces physical delivery during the application and verification stage. Students studying anywhere in Ghana can create an account and upload clear scans of their admission letter, fee evidence, and community nomination letter directly from campus.</p>
+            <summary>Do I need to travel to Walewale?</summary>
+            <p>No. Apply and upload all documents directly from your phone or laptop anywhere in Ghana.</p>
           </details>
           <details class="faq-item">
-            <summary>Who qualifies to write my Community Nomination Letter?</summary>
-            <p>Any recognized leader from your electoral area or community within the Walewale Constituency affirming that you originate from that community—such as your Assembly Member (Assemblyman/Woman), Traditional Chief or Sub-Chief, Tindana, Unit Committee Member, Religious Leader (Imam/Pastor), Headteacher, or prominent Community Opinion Leader.</p>
+            <summary>Who can sign my nomination letter?</summary>
+            <p>Your Assembly Member, Chief, Tindana, Unit Committee Member, Imam/Pastor, Headteacher, or recognized community leader.</p>
           </details>
           <details class="faq-item">
-            <summary>How will I know if my application is approved?</summary>
-            <p>Instead of waiting solely for a phone call, you receive an instant Reference ID and confirmation email upon submission. Once the Education Committee completes verification, you will receive an official email notification with your decision—and if approved, a link to view and print your verified Official Scholarship Award Letter.</p>
+            <summary>How will I know if I’m approved?</summary>
+            <p>You’ll get a Reference ID on submission and an official email update when approved—plus a printable Award Letter.</p>
           </details>
           <details class="faq-item">
-            <summary>What if a document I uploaded is blurry or needs correction?</summary>
-            <p>If a reviewer flags a document for clarification, your status updates to "Changes Requested" and you receive an email explaining what to fix. Simply open the Track Status page with your Reference ID and email to securely re-upload the clearer copy—no need to restart your application.</p>
-          </details>
-          <details class="faq-item">
-            <summary>How secure are my personal details and uploaded documents?</summary>
-            <p>Uploaded files are verified server-side by binary magic-byte checks (allowing strictly genuine PDF, JPG, and PNG documents), renamed with random UUIDs, and stored outside the public web directory. Only authenticated Education Committee reviewers can access them, and every document view is recorded in an immutable audit log.</p>
+            <summary>Are my uploaded documents safe?</summary>
+            <p>Yes. Files are verified as genuine PDF/JPG/PNG, stored privately outside public folders, and viewed only by authorized reviewers.</p>
           </details>
         </div>
       </div>

@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const allVerified = items.every((t) => !t.is_sample);
     if (subNote && allVerified) {
-      subNote.textContent = 'Verified stories submitted by previous Walewale Constituency MP Scholarship beneficiaries.';
+      subNote.textContent = 'Verified stories from Walewale MP Scholarship beneficiaries.';
     }
 
     track.innerHTML = items

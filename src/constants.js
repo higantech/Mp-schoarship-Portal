@@ -138,10 +138,9 @@ const MP_PROFILE = {
   party: 'New Patriotic Party (NPP)',
   committees: ['Finance Committee', 'Information and Communications Committee'],
   biography: [
-    'Hon. Dr. Abdul Kabiru Tiah Mahama is a Ghanaian economist, researcher, legal scholar, and the Member of Parliament for the Walewale Constituency in the North East Region. Elected in the 2024 general elections, he serves in the 9th Parliament of Ghana on the Finance Committee and the Information and Communications Committee.',
-    'Born in Janga, Dr. Mahama’s own journey from Nalerigu Secondary School through the University for Development Studies (UDS), Hiroshima University in Japan, and Mountcrest University College reflects his conviction that education is the most enduring equalizer for youth in rural and northern communities.',
-    'Before entering Parliament, he served as a Program Education and Advocacy Officer at NORSAAC, a researcher at Hiroshima University, and in senior public policy roles including Technical Economic Advisor and Director of Economic Analysis for the Government of Ghana.',
-    'Through the MP Scholarship Fund, he has made tertiary education affordability a flagship pillar of constituency development—expanding support from 148 students in Phase 1 (2025) to 278 students totaling GH¢385,150 in Phase 2 (December 2026), with equitable representation guaranteed across every electoral area.',
+    'Hon. Dr. Abdul Kabiru Tiah Mahama is an economist, researcher, legal scholar, and Member of Parliament for Walewale Constituency (9th Parliament of Ghana), serving on the Finance and Information & Communications Committees.',
+    'A native of Janga, he holds a BA and MPhil from UDS, a PhD in Development Economics from Hiroshima University (Japan), and an LLB from Mountcrest University College. Previously, he worked with NORSAAC and served the Government of Ghana as Director of Economic Analysis.',
+    'Through the MP Scholarship Fund, he has expanded tertiary fee support from 148 students (Phase 1, 2025) to 278 students totaling GH¢385,150 (Phase 2, Dec 2026), with guaranteed representation across all 31 electoral areas.',
   ],
   education: [
     { year: '2024', institution: 'Mountcrest University College', qualification: 'Bachelor of Laws (LLB)' },
