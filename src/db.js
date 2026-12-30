@@ -7,11 +7,18 @@ function getDb() {
   if (dbInstance) return dbInstance;
 
   dbInstance = new DatabaseSync(config.DB_PATH);
-  dbInstance.exec('PRAGMA journal_mode = WAL;');
+  try {
+    dbInstance.exec('PRAGMA journal_mode = WAL;');
+  } catch {
+    // Fallback for restricted serverless filesystems
+    dbInstance.exec('PRAGMA journal_mode = DELETE;');
+  }
   dbInstance.exec('PRAGMA foreign_keys = ON;');
   dbInstance.exec('PRAGMA busy_timeout = 8000;');
   dbInstance.exec('PRAGMA synchronous = NORMAL;');
-  dbInstance.exec('PRAGMA cache_size = -64000;');
+  if (!config.IS_SERVERLESS) {
+    dbInstance.exec('PRAGMA cache_size = -64000;');
+  }
   dbInstance.exec('PRAGMA temp_store = MEMORY;');
 
   initSchema(dbInstance);

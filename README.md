@@ -210,6 +210,20 @@ When deploying for **multi-server high traffic nationwide**:
 
 ---
 
+## Deploying on Vercel
+
+This repository includes [`vercel.json`](vercel.json) and [`api/index.js`](api/index.js) and automatically detects serverless environments (`VERCEL`, `AWS_LAMBDA_FUNCTION_NAME`, `NETLIFY`):
+- Writable paths (`SQLite`, `private_uploads`, runtime-uploaded portraits/photos) are automatically placed in `os.tmpdir()/wsf-portal` (`/tmp`) so the read-only `/var/task` filesystem never throws `unable to open database file`.
+- `APP_BASE_URL` automatically falls back to `https://$VERCEL_URL` when unset.
+- Runtime-uploaded MP portraits and beneficiary photos are served via `/media/:filename`.
+- Set Vercel's **Node.js Version** to **22.x** or **24.x** (required for built-in `node:sqlite`), and set a strong `SESSION_SECRET` environment variable in Vercel Project Settings.
+
+> **Important Production Note:** On Vercel serverless functions, `/tmp` is **ephemeral** (data resets on cold starts and redeploys). It works great for live previews and demos — for permanent real-world student records and uploaded PDFs, either:
+> 1. Migrate the DB layer to **PostgreSQL 15+** (Supabase, Neon, AWS RDS, or Railway) using [`db/schema.postgres.sql`](db/schema.postgres.sql) + private object storage (S3 / Cloudflare R2 / Supabase Storage), **or**
+> 2. Host this Express server on a platform with persistent disk storage (e.g., **Render**, **Railway**, **Fly.io**, or a VPS).
+
+---
+
 ## Pushing This Project to GitHub
 
 ```powershell

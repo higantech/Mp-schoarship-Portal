@@ -306,7 +306,7 @@ app.get('/api/public/config', (_req, res) => {
         phase_label: t.phase_label,
         award_label: t.award_label || '',
         quote: t.quote,
-        photo_url: hasFile ? `/images/${path.basename(t.photo_filename)}` : null,
+        photo_url: hasFile ? `${config.MEDIA_URL_PREFIX}/${path.basename(t.photo_filename)}` : null,
         is_sample: Boolean(t.is_sample),
       };
     });
@@ -340,7 +340,7 @@ app.get('/api/public/config', (_req, res) => {
       currentCycleAwardedGhs: liveAwarded,
     },
     announcement: getSetting(db, 'portal_announcement', ''),
-    mpPortraitUrl: portraitExists ? `/images/${path.basename(customPortrait)}` : '/images/dr-kabiru-mp.jpg',
+    mpPortraitUrl: portraitExists ? `${config.MEDIA_URL_PREFIX}/${path.basename(customPortrait)}` : '/images/dr-kabiru-mp.jpg',
     maxFileSizeMb: config.MAX_FILE_SIZE_MB,
     electoralAreas: ELECTORAL_AREAS,
     institutions: INSTITUTIONS,
@@ -1821,7 +1821,7 @@ app.post(
         ipAddress: req.ip,
       });
 
-      res.json({ success: true, portraitUrl: `/images/${filename}` });
+      res.json({ success: true, portraitUrl: `${config.MEDIA_URL_PREFIX}/${filename}` });
     } catch (err) {
       cleanupMulterFiles(req);
       console.error('[PORTRAIT_ERROR]', err);
@@ -1840,7 +1840,7 @@ app.get('/api/admin/testimonials', requireAuth, (_req, res) => {
   const rows = db.prepare('SELECT * FROM testimonials ORDER BY display_order ASC, id DESC').all().map((t) => ({
     ...t,
     photo_url: t.photo_filename && fs.existsSync(path.join(config.PORTRAIT_DIR, path.basename(t.photo_filename)))
-      ? `/images/${path.basename(t.photo_filename)}`
+      ? `${config.MEDIA_URL_PREFIX}/${path.basename(t.photo_filename)}`
       : null,
   }));
   res.json({ testimonials: rows });
@@ -1969,6 +1969,32 @@ app.post('/api/admin/change-password', requireAuth, requireCsrf, (req, res) => {
   res.json({ success: true, message: 'Password updated successfully.' });
 });
 
+// Runtime-uploaded media (MP portrait / beneficiary photos on serverless /tmp)
+app.get('/media/:filename', (req, res) => {
+  const filename = path.basename(String(req.params.filename || ''));
+  if (!/^(mp-official|beneficiary)-[a-zA-Z0-9\-]+\.(jpg|jpeg|png)$/.test(filename)) {
+    return res.status(404).end();
+  }
+  const filePath = safeResolveInside(config.PORTRAIT_DIR, filename);
+  if (!filePath || !fs.existsSync(filePath)) {
+    return res.status(404).end();
+  }
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  return res.sendFile(filePath);
+});
+
+// Quietly serve favicon requests without triggering errors in serverless logs
+app.get(['/favicon.ico', '/favicon.png'], (_req, res) => {
+  const fallback = path.join(config.PUBLIC_DIR, 'images', 'dr-kabiru-mp.jpg');
+  if (fs.existsSync(fallback)) {
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.sendFile(fallback);
+  }
+  return res.status(204).end();
+});
+
 // ============================================================
 // HTML PAGE ROUTES
 // ============================================================
@@ -1995,11 +2021,16 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'An unexpected server error occurred.' });
 });
 
-app.listen(config.PORT, () => {
-  console.log(`\n============================================================`);
-  console.log(`  Walewale Constituency MP Scholarship Fund Portal`);
-  console.log(`  Running at: ${config.APP_BASE_URL}`);
-  console.log(`  Email Mode: ${isSmtpConfigured() ? 'LIVE SMTP (' + config.SMTP.host + ')' : 'Safe Demo Outbox (inspect in /admin)'}`);
-  console.log(`  Private Uploads Dir: ${config.UPLOAD_DIR}`);
-  console.log(`============================================================\n`);
-});
+if (require.main === module) {
+  app.listen(config.PORT, () => {
+    console.log(`\n============================================================`);
+    console.log(`  Walewale Constituency MP Scholarship Fund Portal`);
+    console.log(`  Running at: ${config.APP_BASE_URL}`);
+    console.log(`  Mode: ${config.IS_SERVERLESS ? 'SERVERLESS (/tmp)' : 'LOCAL / NODE SERVER'}`);
+    console.log(`  Email Mode: ${isSmtpConfigured() ? 'LIVE SMTP (' + config.SMTP.host + ')' : 'Safe Demo Outbox (inspect in /admin)'}`);
+    console.log(`  Private Uploads Dir: ${config.UPLOAD_DIR}`);
+    console.log(`============================================================\n`);
+  });
+}
+
+module.exports = app;

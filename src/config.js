@@ -1,22 +1,44 @@
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const crypto = require('crypto');
 
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const ROOT_DIR = path.join(__dirname, '..');
-const DATA_DIR = path.join(ROOT_DIR, 'data');
-const UPLOAD_DIR = path.join(ROOT_DIR, 'private_uploads');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
-const PORTRAIT_DIR = path.join(PUBLIC_DIR, 'images');
+
+// Detect serverless read-only environments (Vercel, AWS Lambda, Netlify)
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL ||
+  process.env.AWS_LAMBDA_FUNCTION_NAME ||
+  process.env.NETLIFY
+);
+
+// On serverless platforms (/var/task is read-only), use os.tmpdir() (/tmp) so
+// SQLite, uploads, and runtime media work without EROFS / "unable to open database file".
+const WRITABLE_ROOT = IS_SERVERLESS ? path.join(os.tmpdir(), 'wsf-portal') : ROOT_DIR;
+const DATA_DIR = path.join(WRITABLE_ROOT, 'data');
+const UPLOAD_DIR = path.join(WRITABLE_ROOT, 'private_uploads');
+const PORTRAIT_DIR = IS_SERVERLESS
+  ? path.join(WRITABLE_ROOT, 'media')
+  : path.join(PUBLIC_DIR, 'images');
 
 for (const dir of [DATA_DIR, UPLOAD_DIR, PORTRAIT_DIR]) {
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+  try {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+  } catch (err) {
+    console.warn(`[CONFIG_MKDIR_WARN] Could not create ${dir}:`, err.message);
   }
 }
 
-const isProduction = process.env.NODE_ENV === 'production';
+const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+
+const defaultBaseUrl = process.env.VERCEL_URL
+  ? `https://${process.env.VERCEL_URL}`
+  : `http://localhost:${process.env.PORT || '3000'}`;
 
 // Persist a local dev secret in data/.local_secret when SESSION_SECRET is unset
 // so sessions and HMAC Award Letter verification codes remain stable across restarts.
@@ -49,11 +71,13 @@ module.exports = {
   UPLOAD_DIR,
   PUBLIC_DIR,
   PORTRAIT_DIR,
+  IS_SERVERLESS,
+  MEDIA_URL_PREFIX: IS_SERVERLESS ? '/media' : '/images',
   DB_PATH: path.join(DATA_DIR, 'scholarship.sqlite'),
   PORT: parseInt(process.env.PORT || '3000', 10) || 3000,
-  NODE_ENV: process.env.NODE_ENV || 'development',
+  NODE_ENV: process.env.NODE_ENV || (IS_SERVERLESS ? 'production' : 'development'),
   IS_PRODUCTION: isProduction,
-  APP_BASE_URL: (process.env.APP_BASE_URL || `http://localhost:${process.env.PORT || '3000'}`).replace(/\/+$/, ''),
+  APP_BASE_URL: (process.env.APP_BASE_URL || defaultBaseUrl).replace(/\/+$/, ''),
   SESSION_SECRET: runtimeSecret,
   SESSION_COOKIE_NAME: 'wsf_session',
   SESSION_TTL_MS: 8 * 60 * 60 * 1000, // 8 hours
